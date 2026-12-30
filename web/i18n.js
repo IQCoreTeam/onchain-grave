@@ -1,91 +1,37 @@
-// Every word the yard shows, per language. {n}, {date} are filled in by t().
-export const TEXT = {
-  en: {
-    title: "Onchain Graveyard", buried: "{n} buried",
-    walk: "Walk the yard", read: "Read the stones", stranger: "Visit a stranger", dig: "Dig my grave", mine: "Visit my grave", music: "Music", close: "Close",
-    hint: "Nobody knows the day. Carve the stone now.\nArrow keys or tap to walk. Stand before a stone to read it.",
-    unknown: "Unknown", carved: "carved {date}", alive: "not dead yet", yours: "Your stone",
-    flower: "Leave a flower", flowerDone: "Flower left", incense: "Light incense", incenseDone: "Incense lit", soju: "Pour soju", sojuDone: "Soju poured",
-    savePicture: "Save picture", copyLink: "Copy link", linkCopied: "Link copied", copyId: "Copy tx id", idCopied: "Tx id copied", onChain: "See it on chain",
-    translate: "Translate", original: "Show original", translateFail: "Could not translate",
-    newest: "Newest", mostVisited: "Most visited", find: "Name, words, or a tx id", offerings: "Offerings: {n}",
-    noMatch: "No stone matches that.", empty: "Nobody is buried here yet. Dig the first grave.",
-    yourStone: "Your stone", name: "Name", optional: "optional", country: "Country", nowhere: "Nowhere in particular", epitaph: "Epitaph", epitaphHint: "What should it say?",
-    warn: "Carved once. Nobody can edit or remove it, including us.",
-    notYet: "Not yet", carve: "Carve it", carving: "Carving...",
-    brokeTitle: "The gravedigger is out of SOL",
-    brokeText: "Stones here are free because one wallet pays for every carving. It is empty. Send it any amount of SOL and your stone is carved the moment it arrives; a stone costs about 0.001 SOL and the rest pays for the strangers after you. Keep this open.",
-    brokeWait: "Waiting for SOL to arrive...", moreStones: "Older stones lie further down. Read on.",
-    about: "About", aboutTitle: "Where do you want to remain?", about1: "When your life is over and you are gone, where will your place be?", about2: "However rich you are, once that money is gone, even keeping a trace of you costs money. So no, you cannot stay on Earth for long.", about3: "Then what if we made a place of our own on Solana, and left your R.I.P message there?", about4: "Data left on a blockchain does not change for as long as the chain keeps running. Neither will your grave.", about5: "Not if a war breaks out. Not even if the Earth ends: Elon Musk can take you along to Mars.", about6: "Do not lie down somewhere like Earth. Lie down on the chain.", aboutNote1: "Note: so that anyone can use this site, the server's wallet does the inscribing for you. It normally costs money, but ", aboutNote2: " filled the wallet.", aboutGive: "If you would like to pay for other people's stones too, send SOL to this address and the inscriptions keep going.",
-    copyAddress: "Copy address", addressCopied: "Address copied",
-    err400: "Write an epitaph first.", err409: "This address already has a grave here.", err429: "The yard is full for today. Come back tomorrow.",
-    err503: "The carving did not land. Nothing was written, try again.", errNet: "Could not reach the gravedigger. Check your connection and try again.",
-    carvedHint: "Carved. Copy the tx id below and keep it: it finds your stone from any device.", loadFail: "The yard did not load. Reload the page to try again.",
-  },
-  ko: {
-    title: "온체인 묘지", buried: "{n}기 안장",
-    walk: "묘지 걷기", read: "비문 읽기", stranger: "성묘 가기", dig: "내 무덤 파기", mine: "내 무덤 가기", music: "음악", close: "닫기",
-    hint: "죽는 날은 아무도 모른다. 묘비부터 새겨 두자.\n방향키나 탭으로 걷고, 묘비 앞에 서면 비문이 보인다.",
-    unknown: "이름 없음", carved: "{date} 새김", alive: "아직 안 죽음", yours: "내 묘비",
-    flower: "꽃 놓기", flowerDone: "꽃 놓음", incense: "향 피우기", incenseDone: "향 피움", soju: "소주 붓기", sojuDone: "소주 부음",
-    savePicture: "사진 저장", copyLink: "링크 복사", linkCopied: "링크 복사됨", copyId: "트젝 아이디 복사", idCopied: "트젝 아이디 복사됨", onChain: "체인에서 보기",
-    translate: "번역하기", original: "원문 보기", translateFail: "번역하지 못했다",
-    newest: "최신순", mostVisited: "명당 순위", find: "이름, 문구, 트젝 아이디", offerings: "조문 {n}",
-    noMatch: "맞는 묘비가 없다.", empty: "아직 아무도 묻히지 않았다. 첫 무덤을 파 보자.",
-    yourStone: "내 묘비", name: "이름", optional: "선택", country: "나라", nowhere: "딱히 없음", epitaph: "비문", epitaphHint: "뭐라고 새길까?",
-    warn: "한 번 새기면 끝. 우리를 포함해 누구도 고치거나 지울 수 없다.",
-    notYet: "아직은", carve: "새기기", carving: "새기는 중...",
-    brokeTitle: "묘지기의 SOL이 떨어졌다",
-    brokeText: "지갑 하나가 모든 새김 비용을 내서 묘비가 무료다. 그 지갑이 비었다. SOL을 조금이라도 보내면 도착하는 즉시 방금 쓴 비문이 새겨진다. 묘비 하나에 약 0.001 SOL이 들고, 남는 돈은 뒤에 올 사람들의 묘비가 된다. 이 창을 열어 두자.",
-    brokeWait: "SOL이 도착하길 기다리는 중...", moreStones: "더 오래된 묘비는 아래에 있다. 계속 읽기.",
-    about: "소개", aboutTitle: "당신은 어디에 남고 싶나요", about1: "살다가 떠나면, 당신의 자리는 어디일까요.", about2: "아무리 돈이 많아도 그 돈이 사라지면, 당신의 흔적을 지키는 것조차 돈이 드는 일이 됩니다. 네, 당신은 지구에 오래 남을 수 없어요.", about3: "그렇다면 솔라나에 우리 자리를 하나 만들어서, 거기에 당신의 R.I.P 메시지를 남겨 두면 어떨까요.", about4: "블록체인에 남긴 데이터는 체인이 돌아가는 한 변하지 않습니다. 당신의 무덤도 그렇습니다.", about5: "전쟁이 나도 괜찮아요. 심지어 지구가 멸망해도요. 일론 머스크가 당신을 화성으로 데려다 줄 수 있으니까요.", about6: "지구 같은 데 눕지 말고 체인에 누우세요.", aboutNote1: "참고: 누구나 쓸 수 있도록 이 사이트는 서버의 지갑이 새김(인스크립션)을 대신 해 줍니다. 원래는 돈이 드는 일인데, ", aboutNote2: "가 돈을 채워 놨죠.", aboutGive: "당신도 다른 사람의 묘비에 보태고 싶다면 이 주소로 솔라나(SOL)를 보내 주세요. 그러면 새김이 계속됩니다.",
-    copyAddress: "주소 복사", addressCopied: "주소 복사됨",
-    err400: "비문을 먼저 써 주세요.", err409: "이 주소에는 이미 무덤이 있다.", err429: "오늘은 묘지가 꽉 찼다. 내일 다시 오자.",
-    err503: "새김이 체인에 올라가지 않았다. 아무것도 기록되지 않았으니 다시 해 보자.", errNet: "묘지기와 연결되지 않는다. 인터넷을 확인하고 다시 해 보자.",
-    carvedHint: "새겼다. 아래에서 트젝 아이디를 복사해 두자. 어느 기기에서든 내 묘비를 찾아 준다.", loadFail: "묘지를 불러오지 못했다. 새로고침해 보자.",
-  },
-  ja: {
-    title: "オンチェーン墓地", buried: "{n}基 埋葬",
-    walk: "墓地を歩く", read: "墓碑を読む", stranger: "誰かの墓参り", dig: "自分の墓を掘る", mine: "自分の墓へ", music: "音楽", close: "閉じる",
-    hint: "その日は誰にもわからない。墓碑は今のうちに刻もう。\n矢印キーかタップで歩く。墓碑の前に立つと読める。",
-    unknown: "名無し", carved: "{date} 刻む", alive: "まだ生きてる", yours: "あなたの墓碑",
-    flower: "花を供える", flowerDone: "花を供えた", incense: "線香をあげる", incenseDone: "線香をあげた", soju: "焼酎を注ぐ", sojuDone: "焼酎を注いだ",
-    savePicture: "画像を保存", copyLink: "リンクをコピー", linkCopied: "コピーした", copyId: "トランザクションIDをコピー", idCopied: "IDをコピーした", onChain: "チェーンで見る",
-    translate: "翻訳", original: "原文を見る", translateFail: "翻訳できなかった",
-    newest: "新しい順", mostVisited: "お参りの多い順", find: "名前、言葉、トランザクションID", offerings: "お供え {n}",
-    noMatch: "当てはまる墓碑がない。", empty: "まだ誰も眠っていない。最初の墓を掘ろう。",
-    yourStone: "あなたの墓碑", name: "名前", optional: "任意", country: "国", nowhere: "特になし", epitaph: "碑文", epitaphHint: "何と刻む?",
-    warn: "刻むのは一度きり。私たちを含め、誰も直せず消せない。",
-    notYet: "まだやめておく", carve: "刻む", carving: "刻んでいる...",
-    brokeTitle: "墓掘りのSOLが尽きた",
-    brokeText: "1つのウォレットがすべての費用を払うので、墓碑は無料だ。そのウォレットが空になった。少しでもSOLを送れば、届いた瞬間にいま書いた碑文が刻まれる。墓碑1つに約0.001 SOLかかり、残りは後から来る人の墓碑になる。この画面は開いたままにしよう。",
-    brokeWait: "SOLの到着を待っている...", moreStones: "もっと古い墓碑はこの先にある。続きを読む。",
-    about: "紹介", aboutTitle: "あなたはどこに残りたいですか", about1: "生きて、そして去ったあと、あなたの居場所はどこでしょう。", about2: "どれほどお金があっても、そのお金がなくなれば、あなたの痕跡を守ることさえお金のかかることになります。そう、あなたは地球に長くは残れません。", about3: "それなら、ソラナに私たちの場所を作って、そこにあなたのR.I.Pメッセージを残しておくのはどうでしょう。", about4: "ブロックチェーンに残したデータは、チェーンが動いているかぎり変わりません。あなたの墓も同じです。", about5: "戦争が起きても大丈夫。地球が滅びても大丈夫。イーロン・マスクがあなたを火星へ連れて行ってくれますから。", about6: "地球なんかに横たわらず、チェーンに横たわりましょう。", aboutNote1: "補足：誰でも使えるように、このサイトではサーバーのウォレットが代わりに刻みます。本来はお金のかかる作業ですが、", aboutNote2: "がお金を入れておきました。", aboutGive: "ほかの人の墓碑にも力を貸したいなら、このアドレスにSOLを送ってください。そうすれば刻み続けられます。",
-    copyAddress: "アドレスをコピー", addressCopied: "コピーした",
-    err400: "先に碑文を書いてください。", err409: "このアドレスにはもう墓がある。", err429: "今日は墓地がいっぱいだ。また明日。",
-    err503: "刻めなかった。何も書き込まれていないので、もう一度試そう。", errNet: "墓掘りにつながらない。接続を確かめてもう一度。",
-    carvedHint: "刻んだ。下でトランザクションIDをコピーして控えておこう。どの端末からでも墓碑を探せる。", loadFail: "墓地を読み込めなかった。再読み込みしてみよう。",
-  },
-  ru: {
-    title: "Ончейн-кладбище", buried: "Похоронено: {n}",
-    walk: "Пройтись", read: "Читать надгробия", stranger: "Навестить незнакомца", dig: "Вырыть себе могилу", mine: "К моей могиле", music: "Музыка", close: "Закрыть",
-    hint: "Никто не знает своего дня. Высеки камень сейчас.\nХоди стрелками или касанием. Встань перед камнем, чтобы прочесть.",
-    unknown: "Безымянный", carved: "высечено {date}", alive: "пока не умер", yours: "Ваш камень",
-    flower: "Положить цветок", flowerDone: "Цветок положен", incense: "Зажечь благовония", incenseDone: "Благовония зажжены", soju: "Налить соджу", sojuDone: "Соджу налито",
-    savePicture: "Сохранить фото", copyLink: "Скопировать ссылку", linkCopied: "Ссылка скопирована", copyId: "Скопировать id транзакции", idCopied: "Id скопирован", onChain: "Смотреть в блокчейне",
-    translate: "Перевести", original: "Показать оригинал", translateFail: "Не удалось перевести",
-    newest: "Новые", mostVisited: "Самые посещаемые", find: "Имя, слова или id транзакции", offerings: "Подношений: {n}",
-    noMatch: "Такого камня нет.", empty: "Здесь пока никто не похоронен. Вырой первую могилу.",
-    yourStone: "Ваш камень", name: "Имя", optional: "необязательно", country: "Страна", nowhere: "Нигде конкретно", epitaph: "Эпитафия", epitaphHint: "Что на нём написать?",
-    warn: "Высекается один раз. Никто не сможет изменить или стереть надпись, включая нас.",
-    notYet: "Не сейчас", carve: "Высечь", carving: "Высекаем...",
-    brokeTitle: "У могильщика кончились SOL",
-    brokeText: "Камни здесь бесплатны, потому что за каждый платит один кошелёк. Он пуст. Отправьте ему сколько угодно SOL, и ваш камень будет высечен, как только они придут; один камень стоит около 0.001 SOL, остальное достанется тем, кто придёт после. Не закрывайте это окно.",
-    brokeWait: "Ждём поступления SOL...", moreStones: "Старые камни лежат дальше. Читать ещё.",
-    about: "О проекте", aboutTitle: "Где вы хотите остаться?", about1: "Когда жизнь закончится и вы уйдёте, где будет ваше место?", about2: "Сколько бы у вас ни было денег, когда они закончатся, даже сохранить ваш след будет стоить денег. Да, надолго на Земле вы не останетесь.", about3: "А что, если сделать своё место в Solana и оставить там ваше послание R.I.P?", about4: "Данные в блокчейне не меняются, пока работает сеть. Не изменится и ваша могила.", about5: "Даже если начнётся война. Даже если Земле придёт конец: Илон Маск заберёт вас на Марс.", about6: "Не ложитесь где-нибудь на Земле. Ложитесь в блокчейн.", aboutNote1: "Примечание: чтобы сайтом мог пользоваться каждый, запись за вас делает кошелёк сервера. Обычно это стоит денег, но ", aboutNote2: " пополнил кошелёк.", aboutGive: "Если хотите оплатить и чужие камни, отправьте SOL на этот адрес, и записи продолжатся.",
-    copyAddress: "Скопировать адрес", addressCopied: "Адрес скопирован",
-    err400: "Сначала напишите эпитафию.", err409: "У этого адреса здесь уже есть могила.", err429: "На сегодня кладбище заполнено. Приходите завтра.",
-    err503: "Надпись не попала в блокчейн. Ничего не записано, попробуйте ещё раз.", errNet: "Не удаётся связаться с могильщиком. Проверьте соединение и попробуйте ещё раз.",
-    carvedHint: "Высечено. Скопируйте id транзакции ниже и сохраните: по нему камень найдётся с любого устройства.", loadFail: "Кладбище не загрузилось. Обновите страницу.",
-  },
+// The languages the yard speaks, in the order the picker lists them. Each one's
+// words live in lang/<code>.js and are fetched when it is chosen; English is the
+// fallback for a word a language lacks. {n}, {date} are filled in by t().
+import en from "./lang/en.js";
+
+export const LANGS = [
+  ["en", "English"], ["ko", "한국어"], ["ja", "日本語"], ["ru", "Русский"],
+  ["zh-CN", "简体中文"], ["zh-TW", "繁體中文"], ["es", "Español"], ["pt", "Português"], ["fr", "Français"], ["de", "Deutsch"],
+  ["it", "Italiano"], ["nl", "Nederlands"], ["pl", "Polski"], ["uk", "Українська"], ["tr", "Türkçe"], ["ar", "العربية"],
+  ["fa", "فارسی"], ["he", "עברית"], ["hi", "हिन्दी"], ["bn", "বাংলা"], ["ur", "اردو"], ["ta", "தமிழ்"],
+  ["id", "Bahasa Indonesia"], ["ms", "Bahasa Melayu"], ["vi", "Tiếng Việt"], ["th", "ไทย"], ["tl", "Filipino"],
+  ["sv", "Svenska"], ["no", "Norsk"], ["da", "Dansk"], ["fi", "Suomi"], ["cs", "Čeština"], ["el", "Ελληνικά"],
+  ["hu", "Magyar"], ["ro", "Română"], ["bg", "Български"], ["hr", "Hrvatski"], ["sw", "Kiswahili"],
+];
+export const RTL = ["ar", "fa", "he", "ur"];
+
+// A visitor's country, as the server reports it, picks the language they first see.
+const SPOKEN = {
+  ko: "KR", ja: "JP", ru: "RU BY KZ KG", "zh-CN": "CN SG", "zh-TW": "TW HK MO", es: "ES MX AR CO CL PE VE EC GT CU BO DO HN PY SV NI CR PA UY",
+  pt: "BR PT AO MZ", fr: "FR SN CI CM CD", de: "DE AT CH LI", it: "IT SM", nl: "NL BE SR", pl: "PL", uk: "UA", tr: "TR",
+  ar: "SA EG AE IQ JO KW QA BH OM LB SY YE LY TN DZ MA SD", fa: "IR AF", he: "IL", hi: "IN", bn: "BD", ur: "PK", ta: "LK",
+  id: "ID", ms: "MY BN", vi: "VN", th: "TH", tl: "PH", sv: "SE", no: "NO", da: "DK", fi: "FI", cs: "CZ", el: "GR CY",
+  hu: "HU", ro: "RO MD", bg: "BG", hr: "HR", sw: "KE TZ UG",
 };
+export const BY_COUNTRY = Object.fromEntries(Object.entries(SPOKEN).flatMap(([code, lands]) => lands.split(" ").map((land) => [land, code])));
+
+// The picker's language for a browser tag such as "pt-BR", "zh-Hant-HK" or "nb".
+export function langFor(tag) {
+  const [base] = tag.toLowerCase().split("-"), alias = { nb: "no", nn: "no", fil: "tl", iw: "he", in: "id" }[base] || base;
+  if (base === "zh") return /hant|tw|hk|mo/i.test(tag) ? "zh-TW" : "zh-CN";
+  return LANGS.some(([code]) => code === alias) ? alias : "en";
+}
+
+export const TEXT = { en };
+export async function learn(code) {
+  TEXT[code] ||= (await import("./lang/" + code + ".js")).default;
+}

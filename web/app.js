@@ -1,6 +1,6 @@
 // Onchain Graveyard. Graves are rows of one on-chain table, read through the
 // gateway; the grave server only carves new ones and counts what visitors leave.
-import { TEXT } from "./i18n.js";
+import { TEXT, LANGS, RTL, BY_COUNTRY, langFor, learn } from "./i18n.js";
 
 const LOCAL = /^(localhost|127\.)/.test(location.hostname);
 const API = LOCAL ? "http://localhost:8791" : "https://gateway.iqlabs.dev/grave";
@@ -15,11 +15,12 @@ const api = async (path, body) => {
   return { status: res.status, ...(await res.json()) };
 };
 // ---- language: what the visitor picked, else their country, else their browser ----
-const BY_COUNTRY = { KR: "ko", JP: "ja", RU: "ru", BY: "ru" };
 let lang = "en", regions;
-const t = (key, fill = {}) => TEXT[lang][key].replace(/\{(\w+)\}/g, (_, name) => fill[name]);
-function setLang(next) {
+const t = (key, fill = {}) => (TEXT[lang][key] ?? TEXT.en[key]).replace(/\{(\w+)\}/g, (_, name) => fill[name]);
+async function setLang(next) {
+  await learn(next).catch(() => { next = "en"; });   // its words did not load: stay readable
   lang = next; document.documentElement.lang = lang; $("lang").value = lang;
+  document.documentElement.dir = RTL.includes(lang) ? "rtl" : "ltr";
   regions = new Intl.DisplayNames([lang], { type: "region" });
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll("[data-tp]")) el.placeholder = t(el.dataset.tp);
@@ -335,15 +336,15 @@ async function snapshot() {
   pen.drawImage(canvas, sx, sy, wide, tall, 0, 0, W, tall * K);
   pen.fillStyle = "#b9b4a6";
   pen.fillRect(24, yardH + step, W - 48, slabH - 2 * step); pen.fillRect(24 + step, yardH, W - 48 - 2 * step, slabH);
-  pen.textBaseline = "top";
-  const x = 24 + 24 * U; let y = yardH + 24 * U;
+  pen.textBaseline = "top"; pen.direction = document.documentElement.dir;   // "start" is the right edge in a right-to-left language
+  const far = 24 + 24 * U, x = pen.direction === "rtl" ? W - far : far; let y = yardH + 24 * U;
   pen.fillStyle = INK; pen.font = face(24, true); pen.fillText($("slab_name").textContent, x, y, room); y += 36 * U;
   pen.fillStyle = "#5a5648"; pen.font = face(12); pen.fillText($("slab_meta").textContent, x, y, room); y += 30 * U;
   pen.fillStyle = INK; pen.font = face(16);
   for (const line of lines) { pen.fillText(line, x, y + 4 * U); y += 25.6 * U; }
   y += 16 * U;
   pen.font = face(12, true); pen.fillText("ONCHAIN GRAVEYARD", x, y);
-  pen.fillStyle = "#5a5648"; pen.font = face(12); pen.textAlign = "right"; pen.fillText(location.host, W - x, y);
+  pen.fillStyle = "#5a5648"; pen.font = face(12); pen.textAlign = "end"; pen.fillText(location.host, W - x, y);
   return new Promise((done) => out.toBlob(done, "image/png"));
 }
 // A phone hands the picture to its share sheet (save, or send to a chat); a computer downloads it.
@@ -516,7 +517,7 @@ async function load() {
   const [st, hide, off] = await Promise.all([api("/status"), fetch("hidden.json").then((r) => r.json()), api("/offerings")]);
   // the server knows this address's stone; the browser remembers it when the address changes
   status = { ...st, grave: st.grave || localStorage.getItem("grave") };
-  if (!localStorage.getItem("lang") && BY_COUNTRY[st.country]) setLang(BY_COUNTRY[st.country]);
+  if (!localStorage.getItem("lang") && BY_COUNTRY[st.country]) await setLang(BY_COUNTRY[st.country]);
   if (!$("f_country").value && COUNTRIES.includes(st.country)) $("f_country").value = st.country;   // a guess from the address, theirs to change
   hidden = hide; offerings = off.counts; given = new Set(off.mine);
   const linked = (new URLSearchParams(location.search).get("grave") || "").match(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/)?.[0];
@@ -589,6 +590,7 @@ $("nav_music").onclick = () => { localStorage.setItem("music", music.paused ? "o
 addEventListener("pointerdown", (e) => { if (music.paused && localStorage.getItem("music") !== "off" && !e.target.closest("#nav_music")) play(true); });
 
 $("lang").onchange = () => { localStorage.setItem("lang", $("lang").value); setLang($("lang").value); };
-setLang(localStorage.getItem("lang") || (navigator.language.slice(0, 2) in TEXT ? navigator.language.slice(0, 2) : "en"));
+$("lang").replaceChildren(...LANGS.map(([code, name]) => new Option(name, code)));
+await setLang(localStorage.getItem("lang") || langFor(navigator.language));
 requestAnimationFrame(frame);
 load().catch((e) => { console.error(e); $("hint").textContent = t("loadFail"); });

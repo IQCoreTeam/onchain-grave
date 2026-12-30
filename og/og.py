@@ -1,6 +1,6 @@
 """Share cards for the Onchain Graveyard. A grave's shared link lands here:
-/s/<tx> answers with the stone's name, epitaph and picture for link previews,
-then sends the visitor on to the yard. /og/<tx>.png is that picture. This
+/<tx> answers with the stone's name, epitaph and picture for link previews,
+then sends the visitor on to the yard. /<tx>.png is that picture. This
 service holds no keys; it only reads the public table through the gateway.
 
 Art: "Forest / Graveyard tileset" by marionline and "16x16 Mage" by saint11,
@@ -195,9 +195,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         try:
-            # /<tx>.png and /<tx>; the /og/ and /s/ forms are links shared before the cards moved hosts
-            picture = re.match(r"^/(?:og/)?([^/.]+)\.png$", path)
-            shared = re.match(r"^/(?:s/)?([^/.]+)$", path)
+            shared, picture = re.match(r"^/([^/.]+)$", path), re.match(r"^/([^/.]+)\.png$", path)
             if shared and SIG.match(shared.group(1)):
                 sig = shared.group(1)
                 found = grave(sig)

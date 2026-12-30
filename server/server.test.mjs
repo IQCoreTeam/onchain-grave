@@ -61,3 +61,13 @@ test("one of each offering per address per grave", async () => {
   const out = await call("GET", "/offerings", {}, "2.2.2.2");
   assert.deepEqual(out.body, { counts: { [SIG_A]: { flower: 2 }, [SIG_B]: { soju: 1 } }, mine: [SIG_B + ":soju", SIG_A + ":flower"] });
 });
+
+test("an address cannot leave offerings without end", async () => {
+  const dataDir = mkdtempSync(tmpdir() + "/grave-");
+  const handle = createApp({ dataDir, chain: { wallet: "w", table: "t", balance: async () => 1e9, bury: async () => "x" } });
+  const sigOf = (i) => "F" + String(i).padStart(4, "1").replaceAll("0", "a") + "z".repeat(83);
+  let last;
+  for (let i = 0; i < 101; i++) for (const kind of ["flower", "incense", "soju"]) last = await handle("POST", new URL("http://x/offer"), { grave: sigOf(i), kind }, "9.9.9.9", 0);
+  assert.equal(last.status, 429);
+  assert.equal((await handle("POST", new URL("http://x/offer"), { grave: sigOf(0), kind: "flower" }, "8.8.8.8", 0)).status, 200);
+});

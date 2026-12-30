@@ -1,0 +1,26 @@
+name: Deploy site
+
+# Only the static site deploys from here. The server is deployed by hand.
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", "firebase.json", ".github/workflows/deploy-site.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: onchain-grave
+          channelId: live

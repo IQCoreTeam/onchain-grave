@@ -303,20 +303,51 @@ for (const kind of KINDS) $("offer_" + kind).onclick = async () => {
   (offerings[g.sig] ||= {})[kind] = out.count; given.add(g.sig + ":" + kind);
   showSlab();
 };
-// The stone as a picture with the site's address on it, the same card a shared
-// link shows. A phone hands it to its share sheet (save, or send to a chat); a
-// computer downloads it. If neither works the picture opens to be saved by hand.
-$("slab_picture").onclick = async () => {
-  const g = active, url = "https://browser.iqlabs.dev/grave/" + g.sig + ".png";
-  $("slab_picture").textContent = "...";
-  try {
-    const file = new File([await (await fetch(url)).blob()], "grave-" + g.sig.slice(0, 8) + ".png", { type: "image/png" });
-    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
-    else Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name }).click();
-  } catch (e) {
-    if (e.name !== "AbortError") open(url, "_blank");   // AbortError: the visitor closed the share sheet
+// The picture is what the visitor sees: the yard around the stone and, under it,
+// the slab with the words as they are shown (translated or not), signed with the
+// site's address so a picture passed around still leads back here.
+async function snapshot() {
+  await document.fonts.load('700 24px "Galmuri11"');
+  const wide = Math.min(180, viewW), K = Math.floor(1080 / wide), W = wide * K, U = (W - 48) / 520;   // U: one slab pixel
+  const out = document.createElement("canvas"), pen = out.getContext("2d");
+  const face = (size, bold) => (bold ? "700 " : "") + size * U + 'px "Galmuri11", monospace';
+  const room = 472 * U, lines = [];
+  pen.font = face(16);
+  for (const para of $("slab_epitaph").textContent.split("\n")) {
+    let line = "";
+    for (const ch of para) {
+      if (pen.measureText(line + ch).width <= room) { line += ch; continue; }
+      const cut = line.lastIndexOf(" ");
+      if (cut > 0 && ch !== " ") { lines.push(line.slice(0, cut)); line = line.slice(cut + 1) + ch; } else { lines.push(line); line = ch.trim(); }
+    }
+    lines.push(line);
   }
-  if (g === active) $("slab_picture").textContent = t("savePicture");
+  const yardH = 106 * K, slabH = (125 + lines.length * 25.6) * U, step = 8 * U;
+  out.width = W; out.height = yardH + slabH + 24;
+  pen.imageSmoothingEnabled = false;
+  pen.fillStyle = GROUND; pen.fillRect(0, 0, W, out.height);
+  const sx = Math.max(0, Math.min(viewW - wide, Math.round(active.x - camX - wide / 2))), sy = Math.max(0, Math.round(active.y - camY - 62));
+  const tall = Math.min(viewH - sy, Math.ceil(out.height / K));
+  pen.drawImage(canvas, sx, sy, wide, tall, 0, 0, W, tall * K);
+  pen.fillStyle = "#b9b4a6";
+  pen.fillRect(24, yardH + step, W - 48, slabH - 2 * step); pen.fillRect(24 + step, yardH, W - 48 - 2 * step, slabH);
+  pen.textBaseline = "top";
+  const x = 24 + 24 * U; let y = yardH + 24 * U;
+  pen.fillStyle = INK; pen.font = face(24, true); pen.fillText($("slab_name").textContent, x, y, room); y += 36 * U;
+  pen.fillStyle = "#5a5648"; pen.font = face(12); pen.fillText($("slab_meta").textContent, x, y, room); y += 30 * U;
+  pen.fillStyle = INK; pen.font = face(16);
+  for (const line of lines) { pen.fillText(line, x, y + 4 * U); y += 25.6 * U; }
+  y += 16 * U;
+  pen.font = face(12, true); pen.fillText("ONCHAIN GRAVEYARD", x, y);
+  pen.fillStyle = "#5a5648"; pen.font = face(12); pen.textAlign = "right"; pen.fillText(location.host, W - x, y);
+  return new Promise((done) => out.toBlob(done, "image/png"));
+}
+// A phone hands the picture to its share sheet (save, or send to a chat); a computer downloads it.
+$("slab_picture").onclick = async () => {
+  const g = active, file = new File([await snapshot()], "grave-" + g.sig.slice(0, 8) + ".png", { type: "image/png" });
+  const save = () => Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name }).click();
+  if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) navigator.share({ files: [file] }).catch((e) => e.name === "AbortError" || save());   // AbortError: the visitor closed the sheet
+  else save();
 };
 $("slab_link").onclick = async () => {
   await navigator.clipboard.writeText(SHARE(active.sig));

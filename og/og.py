@@ -187,7 +187,6 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
-        self.send_header("Access-Control-Allow-Origin", "*")   # the site reads the card to save it as a picture
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)

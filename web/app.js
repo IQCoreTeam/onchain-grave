@@ -61,7 +61,7 @@ const metaOf = (g) => [g.country && regions.of(g.country), t("carved", { date: n
 const NARROW = innerWidth < 700;
 const COLS = NARROW ? 2 : 6, PLOT_W = 56, PLOT_H = 64, LEFT = NARROW ? 9 : 64, TOP = 96, AISLE = 24;
 const WORLD_W = LEFT * 2 + COLS * PLOT_W + AISLE;
-const worldH = () => TOP + Math.ceil(Math.max(graves.length, 1) / COLS) * PLOT_H + 60;
+const worldH = () => { const n = Math.max(graves.length, 1); return TOP + Math.max(Math.ceil(n / COLS), Math.min(Math.ceil(n / 2), GATE / COLS)) * PLOT_H + 60; };
 const hour = new Date().getHours(), NIGHT = hour >= 19 || hour < 6;
 const GROUND = NIGHT ? "#3a5238" : "#4f7048", WOODS = NIGHT ? "#263a2c" : "#3d5a3c", PATH = NIGHT ? "#6b6152" : "#a39a84", WOOD = "#5b4636", INK = "#1d182c";
 const GLYPH = { R: "110101110101101", I: "111010010010111", P: "110101110100100", ".": "000000000000010" };   // 3 x 5 letters for the gate sign
@@ -70,9 +70,12 @@ const STONE = "#b9b4a6", SHADE = "#8c8778", BONE = "#efe6c8", AMBER = "#e8a23c";
 
 function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return h >>> 0; }
 function place(g, i) {
-  const k = i % COLS, col = COLS / 2 + (k % 2 ? (k - 1) / 2 : -1 - k / 2);   // a row fills from the path outward, so the first stones are the nearest
+  // By the gate (the first GATE stones) the two plots beside the path fill first, row
+  // after row, then the next two out. Further down a row fills from the path outward.
+  const deep = GATE / COLS, slot = i < GATE ? (i % (2 * deep) >> 1) * COLS + Math.floor(i / (2 * deep)) * 2 + i % 2 : i;
+  const k = slot % COLS, col = COLS / 2 + (k % 2 ? (k - 1) / 2 : -1 - k / 2);
   g.x = LEFT + col * PLOT_W + PLOT_W / 2 + (col >= COLS / 2 ? AISLE : 0);
-  g.y = TOP + Math.floor(i / COLS) * PLOT_H + 28;
+  g.y = TOP + Math.floor(slot / COLS) * PLOT_H + 28;
   g.seed = hash(g.sig);
 }
 
@@ -238,7 +241,8 @@ function frame(t) {
   }
 
   // only the rows on screen: the yard can hold thousands
-  const seen = graves.slice(Math.max(0, Math.floor((camY - TOP - 30) / PLOT_H)) * COLS, Math.ceil((camY + viewH - TOP + 40) / PLOT_H) * COLS);
+  const first = Math.max(0, Math.floor((camY - TOP - 30) / PLOT_H)) * COLS, last = Math.ceil((camY + viewH - TOP + 40) / PLOT_H) * COLS;
+  const seen = graves.slice(first < GATE ? 0 : first, last > 0 ? Math.max(last, GATE) : 0);   // the gate's rows are not filled in reading order
   const layer = (front) => {                           // what stands behind the walker, then what stands in front
     for (const it of tall) if ((it.y > walker.y) === front) tile(it.sprite, it.x, it.y - T);
     for (const g of seen) if ((g.y > walker.y) === front) drawStone(g);

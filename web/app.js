@@ -281,9 +281,13 @@ function showSlab() {
   if (!active) return;
   $("slab_name").textContent = nameOf(active);
   $("slab_meta").textContent = (active.sig === status.grave ? t("yours") + " · " : "") + metaOf(active);
-  $("slab_epitaph").textContent = active.epitaph;
+  // A stone is read in the visitor's language first; the original is one press away.
+  const said = translated.get(active.sig + lang), other = said && said !== active.epitaph;
+  $("slab_epitaph").textContent = other && !raw.has(active.sig) ? said : active.epitaph;
+  $("slab_translate").hidden = said === active.epitaph;
+  $("slab_translate").textContent = said === undefined && !raw.has(active.sig) ? "..." : t(other && !raw.has(active.sig) ? "original" : "translate");
+  if (said === undefined && !raw.has(active.sig)) readInMine(active);
   $("slab_tx").href = TX_URL(active.sig);
-  $("slab_translate").textContent = t("translate");
   $("slab_link").textContent = t("copyLink");
   $("slab_id").textContent = t("copyId");
   for (const kind of KINDS) {
@@ -331,18 +335,22 @@ async function translate(text) {
   }));
   return parts.join(" ");
 }
-$("slab_translate").onclick = async () => {
-  const g = active, key = g.sig + lang;
-  if ($("slab_epitaph").textContent !== g.epitaph) { showSlab(); return; }
-  if (!translated.has(key)) {
-    $("slab_translate").textContent = "...";
-    const text = await translate(g.epitaph).catch(() => null);
-    if (g !== active) return;
-    if (!text) { $("slab_translate").textContent = t("translateFail"); return; }
-    translated.set(key, text);
-  }
-  $("slab_epitaph").textContent = translated.get(key);
-  $("slab_translate").textContent = t(translated.get(key) === g.epitaph ? "translate" : "original");
+// Waits a moment first, so walking past a row of stones does not translate them all.
+const asked = new Set(), raw = new Set();   // being translated; stones the visitor wants as written
+async function readInMine(g) {
+  const key = g.sig + lang;
+  if (asked.has(key)) return;
+  asked.add(key);
+  await new Promise((done) => setTimeout(done, 400));
+  const text = g === active ? await translate(g.epitaph).catch(() => null) : undefined;
+  asked.delete(key);
+  if (text === undefined) return;
+  if (text) translated.set(key, text); else raw.add(g.sig);
+  if (g === active) { showSlab(); if (!text) $("slab_translate").textContent = t("translateFail"); }
+}
+$("slab_translate").onclick = () => {
+  if (!raw.delete(active.sig)) raw.add(active.sig);
+  showSlab();
 };
 
 // ---- the list ----

@@ -6,7 +6,7 @@ const LOCAL = /^(localhost|127\.)/.test(location.hostname);
 const API = LOCAL ? "http://localhost:8791" : "https://gateway.iqlabs.dev/grave";
 const GATEWAY = LOCAL ? "https://dev-gateway.iqlabs.dev" : "https://gateway.iqlabs.dev";
 // A shared link goes through the card server, which shows the stone in the preview and sends the visitor on here.
-const SHARE = (sig) => LOCAL ? location.origin + location.pathname + "?grave=" + sig : "https://gateway.iqlabs.dev/grave/s/" + sig;
+const SHARE = (sig) => LOCAL ? location.origin + location.pathname + "?grave=" + sig : location.origin + "/g/" + sig;
 const TX_URL = (sig) => "https://solscan.io/tx/" + sig + (LOCAL ? "?cluster=devnet" : "");
 
 const $ = (id) => document.getElementById(id);
@@ -307,7 +307,7 @@ for (const kind of KINDS) $("offer_" + kind).onclick = async () => {
 // link shows. A phone hands it to its share sheet (save, or send to a chat); a
 // computer downloads it. If neither works the picture opens to be saved by hand.
 $("slab_picture").onclick = async () => {
-  const g = active, url = "https://gateway.iqlabs.dev/grave/og/" + g.sig + ".png";
+  const g = active, url = "https://browser.iqlabs.dev/grave/" + g.sig + ".png";
   $("slab_picture").textContent = "...";
   try {
     const file = new File([await (await fetch(url)).blob()], "grave-" + g.sig.slice(0, 8) + ".png", { type: "image/png" });

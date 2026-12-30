@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__)) + "/assets/"
 SITE = os.environ.get("SITE", "https://onchain-grave.web.app")
-SELF = os.environ.get("SELF", "https://gateway.iqlabs.dev/grave")
+SELF = os.environ.get("SELF", "https://browser.iqlabs.dev/grave")
 GATEWAY = os.environ.get("GATEWAY", "https://gateway.iqlabs.dev")
 TABLE = os.environ.get("TABLE", "2eeUV6dK1nGC4BSASnvNTSmwvzKJbQvFK8u9uo1ns1Tp")
 OFFERINGS = os.environ.get("OFFERINGS", "http://onchain-grave:8791/offerings")
@@ -195,11 +195,13 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         path = self.path.split("?")[0]
         try:
-            shared, picture = re.match(r"^/s/([^/]+)$", path), re.match(r"^/og/([^/]+)\.png$", path)
+            # /<tx>.png and /<tx>; the /og/ and /s/ forms are links shared before the cards moved hosts
+            picture = re.match(r"^/(?:og/)?([^/.]+)\.png$", path)
+            shared = re.match(r"^/(?:s/)?([^/.]+)$", path)
             if shared and SIG.match(shared.group(1)):
                 sig = shared.group(1)
                 found = grave(sig)
-                fill = {"go": SITE + "/?grave=" + sig, "here": SELF + "/s/" + sig, "image": SELF + "/og/" + sig + ".png",
+                fill = {"go": SITE + "/?grave=" + sig, "here": SITE + "/g/" + sig, "image": SELF + "/" + sig + ".png",
                         "title": html.escape((found["name"] if found else "A grave") + " · Onchain Graveyard", quote=True),
                         "text": html.escape(found["epitaph"] if found else "Nobody knows the day. Carve your stone now, on Solana, for free.", quote=True)}
                 return self.reply(200, "text/html; charset=utf-8", PAGE.format(**fill).encode(), "public, max-age=300")

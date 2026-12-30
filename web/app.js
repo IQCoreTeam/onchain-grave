@@ -288,6 +288,7 @@ function showSlab() {
   $("slab_translate").textContent = said === undefined && !raw.has(active.sig) ? "..." : t(other && !raw.has(active.sig) ? "original" : "translate");
   if (said === undefined && !raw.has(active.sig)) readInMine(active);
   $("slab_tx").href = TX_URL(active.sig);
+  $("slab_picture").textContent = t("savePicture");
   $("slab_link").textContent = t("copyLink");
   $("slab_id").textContent = t("copyId");
   for (const kind of KINDS) {
@@ -301,6 +302,21 @@ for (const kind of KINDS) $("offer_" + kind).onclick = async () => {
   if (out.status !== 200) return;
   (offerings[g.sig] ||= {})[kind] = out.count; given.add(g.sig + ":" + kind);
   showSlab();
+};
+// The stone as a picture with the site's address on it, the same card a shared
+// link shows. A phone hands it to its share sheet (save, or send to a chat); a
+// computer downloads it. If neither works the picture opens to be saved by hand.
+$("slab_picture").onclick = async () => {
+  const g = active, url = "https://gateway.iqlabs.dev/grave/og/" + g.sig + ".png";
+  $("slab_picture").textContent = "...";
+  try {
+    const file = new File([await (await fetch(url)).blob()], "grave-" + g.sig.slice(0, 8) + ".png", { type: "image/png" });
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
+    else Object.assign(document.createElement("a"), { href: URL.createObjectURL(file), download: file.name }).click();
+  } catch (e) {
+    if (e.name !== "AbortError") open(url, "_blank");   // AbortError: the visitor closed the share sheet
+  }
+  if (g === active) $("slab_picture").textContent = t("savePicture");
 };
 $("slab_link").onclick = async () => {
   await navigator.clipboard.writeText(SHARE(active.sig));

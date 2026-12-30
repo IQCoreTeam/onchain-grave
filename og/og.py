@@ -125,7 +125,8 @@ def card(name, country, epitaph, at, left_here):
         draw.rectangle((x, bottom + 10, x + 11, bottom + 13), fill="#efe6c8")
     put(4, 0, 690, bottom + 2, 5, Image.open(HERE + "walker.png").convert("RGBA"), 16)   # a visitor, facing the stone
 
-    draw.text((40, 560), "ONCHAIN GRAVEYARD", font=font(30, True), fill="#e8a23c")
+    draw.text((40, 544), "ONCHAIN GRAVEYARD", font=font(30, True), fill="#e8a23c")
+    draw.text((40, 584), SITE.split("//")[1], font=small, fill="#efe6c8")   # a saved picture has to say where it came from
     gifts = [str(left_here[kind]) + " " + word for kind, word in [("flower", "flowers"), ("incense", "incense"), ("soju", "soju")] if left_here.get(kind)]
     invite = (" · ".join(gifts) + " left here. " if gifts else "Nobody has visited yet. ") + "Come pay your respects."
     draw.text((1160 - small.getlength(invite), 568), invite, font=small, fill="#efe6c8")
@@ -186,6 +187,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache)
+        self.send_header("Access-Control-Allow-Origin", "*")   # the site reads the card to save it as a picture
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)

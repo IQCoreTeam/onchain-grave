@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "public": "web",
+    "ignore": ["firebase.json", "**/.*"],
+    "headers": [{ "source": "**/*.@(js|css|json)", "headers": [{ "key": "Cache-Control", "value": "max-age=300" }] }]
+  }
+}

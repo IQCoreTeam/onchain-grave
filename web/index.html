@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Onchain Graveyard</title>
+<meta name="description" content="Nobody knows the day. Carve your stone now, on Solana, for free.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2/dist/galmuri.css">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Onchain Graveyard">
+<meta property="og:title" content="Onchain Graveyard">
+<meta property="og:description" content="Nobody knows the day. Carve your stone now, on Solana, for free.">
+<meta property="og:url" content="https://onchain-grave.web.app/">
+<meta property="og:image" content="https://onchain-grave.web.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://onchain-grave.web.app/og.png">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="yard" aria-label="A graveyard. Walk with the arrow keys."></canvas>
+<p id="murmur" hidden aria-hidden="true"></p>
+
+<header id="top">
+  <h1><span data-t="title"></span> <span id="count"></span></h1>
+  <nav>
+    <button id="nav_walk" aria-pressed="true" data-t="walk"></button>
+    <button id="nav_list" aria-pressed="false" data-t="read"></button>
+    <button id="nav_stranger" data-t="stranger"></button>
+    <button id="nav_dig" class="lit"></button>
+    <button id="nav_music" aria-pressed="false" data-t="music"></button>
+    <select id="lang" aria-label="Language">
+      <option value="en">English</option>
+      <option value="ko">한국어</option>
+      <option value="ja">日本語</option>
+      <option value="ru">Русский</option>
+    </select>
+  </nav>
+</header>
+
+<p id="hint" data-t="hint"></p>
+
+<section id="slab" hidden aria-live="polite">
+  <h2 id="slab_name"></h2>
+  <p id="slab_meta"></p>
+  <p id="slab_epitaph"></p>
+  <div class="row">
+    <button id="offer_flower"></button>
+    <button id="offer_incense"></button>
+    <button id="offer_soju"></button>
+  </div>
+  <div class="row">
+    <button id="slab_translate"></button>
+    <button id="slab_link"></button>
+    <button id="slab_id"></button>
+    <a id="slab_tx" target="_blank" rel="noopener" data-t="onChain"></a>
+  </div>
+</section>
+
+<section id="list" hidden>
+  <div class="row">
+    <button id="sort_new" aria-pressed="true" data-t="newest"></button>
+    <button id="sort_visits" aria-pressed="false" data-t="mostVisited"></button>
+    <input id="find" type="search" autocomplete="off" data-tp="find">
+    <button id="list_close" class="lit" data-t="close"></button>
+  </div>
+  <ol id="stones"></ol>
+</section>
+
+<dialog id="dig">
+  <form id="dig_form" method="dialog">
+    <h2 data-t="yourStone"></h2>
+    <label><span data-t="name"></span> <small data-t="optional"></small>
+      <input id="f_name" maxlength="40" autocomplete="off" data-tp="unknown">
+    </label>
+    <label><span data-t="country"></span> <small data-t="optional"></small>
+      <select id="f_country"></select>
+    </label>
+    <label><span data-t="epitaph"></span> <small id="f_left">280</small>
+      <textarea id="f_epitaph" maxlength="280" rows="4" required data-tp="epitaphHint"></textarea>
+    </label>
+    <p class="warn" data-t="warn"></p>
+    <p id="dig_error" class="error" hidden></p>
+    <div class="row">
+      <button type="button" id="dig_cancel" data-t="notYet"></button>
+      <button type="submit" id="dig_submit" class="lit" data-t="carve"></button>
+    </div>
+  </form>
+  <div id="broke" hidden>
+    <h2 data-t="brokeTitle"></h2>
+    <p data-t="brokeText"></p>
+    <code id="broke_wallet"></code>
+    <p class="warn" data-t="brokeWait"></p>
+    <div class="row">
+      <button type="button" id="broke_close" data-t="close"></button>
+      <button type="button" id="broke_copy" class="lit" data-t="copyAddress"></button>
+    </div>
+  </div>
+</dialog>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

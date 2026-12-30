@@ -65,7 +65,7 @@ test("one of each offering per address per grave", async () => {
 test("an address cannot leave offerings without end", async () => {
   const dataDir = mkdtempSync(tmpdir() + "/grave-");
   const handle = createApp({ dataDir, chain: { wallet: "w", table: "t", balance: async () => 1e9, bury: async () => "x" } });
-  const sigOf = (i) => "F" + String(i).padStart(4, "1").replaceAll("0", "a") + "z".repeat(83);
+  const sigOf = (i) => "F" + String(1000 + i).replaceAll("0", "a") + "z".repeat(83);
   let last;
   for (let i = 0; i < 101; i++) for (const kind of ["flower", "incense", "soju"]) last = await handle("POST", new URL("http://x/offer"), { grave: sigOf(i), kind }, "9.9.9.9", 0);
   assert.equal(last.status, 429);

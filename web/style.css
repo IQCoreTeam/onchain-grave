@@ -72,3 +72,15 @@ dialog .row { justify-content: flex-end; margin-top: 16px; }
 code { display: block; margin: 12px 0; padding: 8px; background: #cfcabb; overflow-wrap: anywhere; font: inherit; }
 
 @media (prefers-reduced-motion: reduce) { #hint { transition: none; } }
+
+/* About: a long strip of paper, ruled, read from the top down. */
+#about { width: min(360px, calc(100% - 24px)); max-height: calc(100% - 32px); padding: 32px 28px 24px; overflow-y: auto; text-align: center;
+  background: var(--bone) repeating-linear-gradient(transparent 0 26px, rgba(140, 135, 120, 0.22) 26px 27px); }
+#about h2 { font-size: 18px; margin-bottom: 20px; }
+#about p { margin: 0 0 18px; line-height: 27px; text-align: left; }
+#about p.big { text-align: center; font-weight: bold; font-size: 14px; }
+#about a { color: #a0621a; }
+#about hr { border: 0; border-top: 2px dashed var(--shade); margin: 24px 0; }
+#about code { background: #dcd3b4; }
+#about .row { justify-content: center; }
+.art { display: block; width: 192px; height: 96px; margin: 4px auto 18px; image-rendering: pixelated; }

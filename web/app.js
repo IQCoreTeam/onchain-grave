@@ -468,6 +468,55 @@ async function load() {
   if (graves.some((g) => g.sig === linked)) standBefore(graves.find((g) => g.sig === linked));
 }
 
+// ---- about: a strip of paper, with small pictures drawn between the lines ----
+const ART = {
+  alone(r) {      // one stone on a hill under the moon
+    r(0, 0, 48, 24, "#1d182c"); r(36, 3, 5, 5, "#efe6c8"); r(38, 3, 3, 3, "#1d182c");
+    for (const [x, y] of [[5, 4], [14, 2], [24, 6], [44, 11], [9, 10]]) r(x, y, 1, 1, "#b9b4a6");
+    r(0, 20, 48, 4, "#3a5238"); r(10, 18, 28, 2, "#3a5238"); r(16, 17, 16, 1, "#3a5238");
+    r(21, 9, 6, 9, "#b9b4a6"); r(22, 8, 4, 1, "#b9b4a6"); r(26, 10, 1, 8, "#8c8778"); r(22, 11, 3, 1, "#55516e"); r(22, 13, 3, 1, "#55516e");
+  },
+  coins(r) {      // a pile of money, going
+    r(0, 0, 48, 24, "#efe6c8");
+    for (let i = 0; i < 4; i++) { r(8, 18 - i * 3, 9, 2, "#e8a23c"); r(8, 20 - i * 3, 9, 1, "#a0621a"); }
+    for (let i = 0; i < 2; i++) { r(20, 18 - i * 3, 9, 2, "#e8a23c"); r(20, 20 - i * 3, 9, 1, "#a0621a"); }
+    for (let x = 32; x < 41; x += 2) r(x, 18, 1, 1, "#e8a23c");                 // the next pile is only an outline
+    for (let x = 32; x < 41; x += 2) r(x, 20, 1, 1, "#a0621a");
+    for (const [x, y] of [[36, 13], [39, 9], [43, 6], [45, 2]]) r(x, y, 1, 1, "#8c8778");   // and the last one is dust
+    r(4, 21, 40, 1, "#8c8778");
+  },
+  chain(r) {      // a stone carved with three bars, linked both ways
+    r(0, 0, 48, 24, "#efe6c8"); r(4, 21, 40, 1, "#8c8778");
+    for (const x of [3, 9, 35, 41]) { r(x, 11, 5, 1, "#55516e"); r(x, 14, 5, 1, "#55516e"); r(x, 11, 1, 4, "#55516e"); r(x + 4, 11, 1, 4, "#55516e"); }
+    for (const x of [7, 39]) r(x, 12, 3, 2, "#8c8778");
+    r(16, 5, 16, 16, "#8e8aa6"); r(17, 4, 14, 1, "#8e8aa6"); r(30, 6, 2, 15, "#77738f"); r(15, 21, 18, 1, "#1d182c");
+    r(20, 8, 9, 2, "#9945ff"); r(19, 12, 9, 2, "#5f8fe0"); r(20, 16, 9, 2, "#19c98a");
+    r(19, 8, 1, 2, "#9945ff"); r(28, 12, 1, 2, "#5f8fe0"); r(19, 16, 1, 2, "#19c98a");
+  },
+  rocket(r) {     // the Earth cracks; the rocket is already on its way to Mars
+    r(0, 0, 48, 24, "#1d182c");
+    for (const [x, y] of [[3, 3], [12, 8], [22, 2], [30, 14], [18, 19], [45, 20], [27, 21]]) r(x, y, 1, 1, "#b9b4a6");
+    r(3, 13, 10, 10, "#3f73c9"); r(4, 12, 8, 1, "#3f73c9"); r(2, 15, 1, 6, "#3f73c9"); r(13, 15, 1, 6, "#3f73c9");
+    r(5, 14, 4, 3, "#3f8f5a"); r(9, 18, 3, 3, "#3f8f5a"); r(8, 12, 1, 4, "#1d182c"); r(7, 16, 1, 3, "#1d182c"); r(8, 19, 1, 4, "#1d182c");
+    r(38, 2, 7, 7, "#c9553f"); r(39, 1, 5, 1, "#c9553f"); r(37, 3, 1, 5, "#c9553f"); r(45, 3, 1, 5, "#c9553f"); r(40, 4, 2, 2, "#a0432f");
+    r(27, 8, 4, 3, "#efe6c8"); r(31, 7, 2, 2, "#efe6c8"); r(33, 6, 1, 1, "#c9553f"); r(28, 9, 1, 1, "#3f73c9");   // rocket, nose up and right
+    r(25, 10, 2, 2, "#e8a23c"); r(23, 12, 2, 1, "#e8a23c"); r(21, 13, 1, 1, "#a0621a"); r(18, 15, 1, 1, "#8c8778");
+  },
+  jar(r) {        // a coin dropped in keeps the candle lit
+    r(0, 0, 48, 24, "#efe6c8"); r(4, 21, 40, 1, "#8c8778");
+    r(11, 10, 12, 11, "#b9b4a6"); r(12, 9, 10, 1, "#8c8778"); r(12, 11, 10, 9, "#dcd3b4"); r(13, 17, 8, 3, "#e8a23c"); r(13, 16, 3, 1, "#e8a23c"); r(18, 16, 2, 1, "#a0621a");
+    r(15, 3, 4, 4, "#e8a23c"); r(16, 4, 2, 2, "#a0621a"); r(17, 8, 1, 1, "#8c8778");
+    r(32, 12, 5, 9, "#efe6c8"); r(32, 12, 5, 1, "#b9b4a6"); r(36, 13, 1, 8, "#b9b4a6"); r(31, 20, 7, 1, "#8c8778"); r(34, 10, 1, 2, "#1d182c"); r(33, 6, 3, 4, "#e8a23c"); r(34, 5, 1, 1, "#e8a23c"); r(34, 8, 1, 2, "#efe6c8");
+  },
+};
+for (const el of document.querySelectorAll(".art")) {
+  const pen = el.getContext("2d");
+  ART[el.dataset.art]((x, y, w, h, color) => { pen.fillStyle = color; pen.fillRect(x, y, w, h); });
+}
+$("nav_about").onclick = () => { $("about_wallet").textContent = status.wallet; $("about_copy").textContent = t("copyAddress"); $("about").showModal(); $("about").scrollTop = 0; };
+$("about_close").onclick = () => $("about").close();
+$("about_copy").onclick = async () => { await navigator.clipboard.writeText(status.wallet); $("about_copy").textContent = t("addressCopied"); };
+
 // ---- music: "Slow melancholic theme (C64 style)" by skrjablin (CC0, opengameart.org), starts with the first tap ----
 const music = Object.assign(new Audio(), { loop: true, volume: 0.5, preload: "none" });
 // Browsers only let sound start from a tap, so the first tap anywhere starts it.

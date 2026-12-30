@@ -70,7 +70,7 @@ const STONE = "#b9b4a6", SHADE = "#8c8778", BONE = "#efe6c8", AMBER = "#e8a23c";
 
 function hash(text) { let h = 2166136261; for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619); return h >>> 0; }
 function place(g, i) {
-  const col = i % COLS;
+  const k = i % COLS, col = COLS / 2 + (k % 2 ? (k - 1) / 2 : -1 - k / 2);   // a row fills from the path outward, so the first stones are the nearest
   g.x = LEFT + col * PLOT_W + PLOT_W / 2 + (col >= COLS / 2 ? AISLE : 0);
   g.y = TOP + Math.floor(i / COLS) * PLOT_H + 28;
   g.seed = hash(g.sig);

@@ -520,8 +520,8 @@ async function load() {
   if (!$("f_country").value && COUNTRIES.includes(st.country)) $("f_country").value = st.country;   // a guess from the address, theirs to change
   hidden = hide; offerings = off.counts; given = new Set(off.mine);
   const linked = (new URLSearchParams(location.search).get("grave") || "").match(/^[1-9A-HJ-NP-Za-km-z]{80,90}$/)?.[0];
-  const top = Object.keys(offerings).map((sig) => ({ sig })).sort((a, b) => visits(b) - visits(a)).slice(0, GATE).map((g) => g.sig);
-  pinned = [...new Set([...top, status.grave, linked].filter(Boolean))];
+  // By the gate: the stones most visited lately, as the server ranks them. They do not fill it, so the newest stones stand there too.
+  pinned = [...new Set([...off.hot, status.grave, linked].filter(Boolean))];
   await Promise.all([more(), fetchStones(pinned)]);
   showDig();
   if (graves.some((g) => g.sig === linked)) standBefore(graves.find((g) => g.sig === linked));

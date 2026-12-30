@@ -59,7 +59,7 @@ test("one of each offering per address per grave", async () => {
   await call("POST", "/offer", { grave: SIG_B, kind: "soju" }, "2.2.2.2");
   assert.equal((await call("POST", "/offer", { grave: SIG_A, kind: "cash" })).status, 400);
   const out = await call("GET", "/offerings", {}, "2.2.2.2");
-  assert.deepEqual(out.body, { counts: { [SIG_A]: { flower: 2 }, [SIG_B]: { soju: 1 } }, mine: [SIG_B + ":soju", SIG_A + ":flower"] });
+  assert.deepEqual(out.body, { counts: { [SIG_A]: { flower: 2 }, [SIG_B]: { soju: 1 } }, hot: [SIG_A, SIG_B], mine: [SIG_B + ":soju", SIG_A + ":flower"] });
 });
 
 test("an address cannot leave offerings without end", async () => {
@@ -70,4 +70,14 @@ test("an address cannot leave offerings without end", async () => {
   for (let i = 0; i < 101; i++) for (const kind of ["flower", "incense", "soju"]) last = await handle("POST", new URL("http://x/offer"), { grave: sigOf(i), kind }, "9.9.9.9", 0);
   assert.equal(last.status, 429);
   assert.equal((await handle("POST", new URL("http://x/offer"), { grave: sigOf(0), kind: "flower" }, "8.8.8.8", 0)).status, 200);
+});
+
+test("a stone visited lately stands ahead of one visited more, long ago", async () => {
+  const { call } = app();
+  const day = 24 * 3600 * 1000, start = 1_700_000_000_000;
+  for (const ip of ["1.1.1.1", "2.2.2.2", "3.3.3.3"]) await call("POST", "/offer", { grave: SIG_A, kind: "flower" }, ip, start);
+  await call("POST", "/offer", { grave: SIG_B, kind: "flower" }, "1.1.1.1", start);
+  assert.deepEqual((await call("GET", "/offerings", {}, "9.9.9.9", start)).body.hot, [SIG_A, SIG_B]);
+  await call("POST", "/offer", { grave: SIG_B, kind: "soju" }, "1.1.1.1", start + 6 * day);
+  assert.deepEqual((await call("GET", "/offerings", {}, "9.9.9.9", start + 6 * day)).body.hot, [SIG_B, SIG_A]);
 });

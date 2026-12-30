@@ -10,6 +10,7 @@ const MIN_BALANCE = Number(process.env.MIN_BALANCE) || 3_000_000; // below this 
 const DAILY_MAX = Number(process.env.DAILY_MAX) || 300;           // burials per 24 h, the most the wallet can lose in a day
 const OFFER_MAX = 300;                                              // offerings one address may leave in all, so nobody can fill the table with made-up graves
 const DAY_MS = 24 * 3600 * 1000;
+const HOT = 8, HALF_LIFE_S = 2 * 24 * 3600;                         // the gate shows the 8 stones most visited lately; a visit counts half as much after two days
 const SIG = /^[1-9A-HJ-NP-Za-km-z]{80,90}$/;
 const KINDS = ["flower", "incense", "soju"];
 const clean = (v, max) => String(v ?? "").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, max);
@@ -23,7 +24,11 @@ export function createApp({ dataDir, chain }) {
   // same address cannot start another one.
   db.exec("CREATE TABLE IF NOT EXISTS graves (ip TEXT PRIMARY KEY, sig TEXT, created_at INTEGER NOT NULL) WITHOUT ROWID");
   db.exec("DELETE FROM graves WHERE sig IS NULL");   // a carving cut short by a restart must not lock its address out
-  db.exec("CREATE TABLE IF NOT EXISTS offerings (grave TEXT NOT NULL, ip TEXT NOT NULL, kind TEXT NOT NULL, PRIMARY KEY (grave, ip, kind)) WITHOUT ROWID");
+  db.exec("CREATE TABLE IF NOT EXISTS offerings (grave TEXT NOT NULL, ip TEXT NOT NULL, kind TEXT NOT NULL, at INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (grave, ip, kind)) WITHOUT ROWID");
+  if (!db.prepare("SELECT 1 FROM pragma_table_info('offerings') WHERE name = 'at'").get()) {   // offerings left before visits were timed count as left now
+    db.exec("ALTER TABLE offerings ADD COLUMN at INTEGER NOT NULL DEFAULT 0");
+    db.prepare("UPDATE offerings SET at = ?").run(Math.floor(Date.now() / 1000));
+  }
 
   // Addresses are stored only as salted hashes; the salt lives beside the database.
   const saltPath = dataDir + "/ip.salt";
@@ -36,10 +41,12 @@ export function createApp({ dataDir, chain }) {
   const settle = db.prepare("UPDATE graves SET sig = ? WHERE ip = ?");
   const release = db.prepare("DELETE FROM graves WHERE ip = ? AND sig IS NULL");
   const recent = db.prepare("SELECT COUNT(*) AS n FROM graves WHERE created_at > ?");
-  const offer = db.prepare("INSERT OR IGNORE INTO offerings (grave, ip, kind) VALUES (?, ?, ?)");
+  const offer = db.prepare("INSERT OR IGNORE INTO offerings (grave, ip, kind, at) VALUES (?, ?, ?, ?)");
   const offered = db.prepare("SELECT COUNT(*) AS n FROM offerings WHERE grave = ? AND kind = ?");
   const offeredTotal = db.prepare("SELECT COUNT(*) AS n FROM offerings WHERE ip = ?");
   const allOffered = db.prepare("SELECT grave, kind, COUNT(*) AS n FROM offerings GROUP BY grave, kind");
+  // Each visit fades with age, so a stone visited this week stands ahead of one visited more, long ago.
+  const hot = db.prepare("SELECT grave FROM offerings GROUP BY grave ORDER BY SUM(exp((at - ?) * ln(2) / ?)) DESC, COUNT(*) DESC, grave LIMIT ?");
   const offeredBy = db.prepare("SELECT grave, kind FROM offerings WHERE ip = ?");
 
   // The balance is asked of the RPC at most once every few seconds, however often visitors ask us.
@@ -82,15 +89,15 @@ export function createApp({ dataDir, chain }) {
       const grave = String(body.grave), kind = String(body.kind);
       if (!SIG.test(grave) || !KINDS.includes(kind)) return { status: 400, body: { error: "bad offering" } };
       if (offeredTotal.get(who).n >= OFFER_MAX) return { status: 429, body: { error: "That is enough offerings from one visitor." } };
-      offer.run(grave, who, kind);
+      offer.run(grave, who, kind, Math.floor(now / 1000));
       return { status: 200, body: { grave, kind, count: offered.get(grave, kind).n } };
     }
 
-    // every grave that has been left something, and what this address left ("grave:kind")
+    // every grave that has been left something, the ones to stand by the gate, and what this address left ("grave:kind")
     if (method === "GET" && path === "/offerings") {
       const counts = {};
       for (const r of allOffered.all()) (counts[r.grave] ||= {})[r.kind] = r.n;
-      return { status: 200, body: { counts, mine: offeredBy.all(who).map((r) => r.grave + ":" + r.kind) } };
+      return { status: 200, body: { counts, hot: hot.all(Math.floor(now / 1000), HALF_LIFE_S, HOT).map((r) => r.grave), mine: offeredBy.all(who).map((r) => r.grave + ":" + r.kind) } };
     }
     return { status: 404, body: { error: "not found" } };
   };

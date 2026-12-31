@@ -39,6 +39,7 @@ let hidden = [];
 let offerings = {}, given = new Set();   // grave -> { kind: count }, and "grave:kind" this visitor left
 let status = { open: true, grave: null, wallet: "" };
 let active = null;            // the grave the walker stands before
+let shut = null;              // the grave whose slab the visitor put away; it stays away until they stand before another
 
 const left = (g, kind) => offerings[g.sig]?.[kind] || 0;
 const visits = (g) => left(g, "flower") + left(g, "incense") + left(g, "soju");
@@ -268,7 +269,7 @@ function frame(t) {
 
   let near = null, best = 22;
   for (const g of seen) { const d = Math.hypot(g.x - walker.x, g.y + 16 - walker.y); if (d < best) { best = d; near = g; } }
-  if (near !== active) { active = near; showSlab(); }
+  if (near !== active) { active = near; shut = null; showSlab(); }
   if (walker.y > worldH() - 6 * PLOT_H) more();
   requestAnimationFrame(frame);
 }
@@ -281,8 +282,9 @@ addEventListener("blur", () => keys.clear());
 canvas.addEventListener("pointerdown", (e) => { walker.tx = e.clientX / scale + camX; walker.ty = e.clientY / scale + camY; });
 
 // ---- the slab: the stone you are standing before ----
+$("slab_close").onclick = () => { shut = active; showSlab(); };
 function showSlab() {
-  $("slab").hidden = !active || !$("list").hidden;
+  $("slab").hidden = !active || active === shut || !$("list").hidden;
   if (!active) return;
   $("slab_name").textContent = nameOf(active);
   $("slab_meta").textContent = (active.sig === status.grave ? t("yours") + " · " : "") + metaOf(active);

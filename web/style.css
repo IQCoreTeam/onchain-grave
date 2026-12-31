@@ -40,6 +40,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 #murmur { position: fixed; transform: translate(-50%, -100%); max-width: 220px; text-align: center; pointer-events: none; color: var(--bone); opacity: 0.8; text-shadow: 2px 2px 0 var(--ink); overflow-wrap: anywhere; }
 
 #slab { --step: 8px; position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(520px, calc(100% - 24px)); padding: 24px 24px 16px; background: var(--stone); color: var(--ink); }
+#slab #slab_close { position: absolute; top: 8px; inset-inline-end: 8px; padding: 2px 10px; font-size: 16px; line-height: 1.4; }
+#slab_name { padding-inline-end: 36px; }
 #slab_meta { color: #5a5648; margin: 4px 0 12px; }
 #slab .row + .row { margin-top: 8px; }
 #find { flex: 1 1 180px; width: auto; margin: 0; }

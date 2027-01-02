@@ -3,7 +3,7 @@
 import { TEXT, LANGS, RTL, BY_COUNTRY, langFor, learn } from "./i18n.js";
 
 const LOCAL = /^(localhost|127\.)/.test(location.hostname);
-const API = LOCAL ? "http://localhost:8791" : "https://gateway.iqlabs.dev/grave";
+const API = LOCAL ? "http://localhost:8791" : "https://apps.iqlabs.dev/grave";
 const GATEWAY = LOCAL ? "https://dev-gateway.iqlabs.dev" : "https://gateway.iqlabs.dev";
 // A shared link goes through the card server, which shows the stone in the preview and sends the visitor on here.
 const SHARE = (sig) => LOCAL ? location.origin + location.pathname + "?grave=" + sig : location.origin + "/g/" + sig;
